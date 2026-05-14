@@ -1,0 +1,30 @@
+{
+  "name": "kalmio-qa-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "LLM-driven exploratory tester for kalmio.hu. Personas drive a real browser via Playwright MCP and the Claude Agent SDK.",
+  "type": "module",
+  "scripts": {
+    "test": "tsx src/run.ts",
+    "test:all": "tsx src/run.ts --all",
+    "rebuild-report": "tsx src/rebuild-report.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.1.0",
+    "@playwright/mcp": "^0.0.40",
+    "dotenv": "^16.4.5",
+    "yargs": "^17.7.2",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/yargs": "^17.0.33",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
