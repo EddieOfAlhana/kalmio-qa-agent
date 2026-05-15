@@ -12,12 +12,59 @@
  * Security note: the service-role key MUST stay server-side. This module is
  * only loaded by the local Node runner, never by the agent or the browser.
  * The agent only sees the resulting URL.
+ *
+ * Redirect target: Supabase embeds a `redirect_to` query parameter in the
+ * generated action link. That parameter reflects the Supabase project's Site URL
+ * setting, which is always the production URL (`https://kalmio.hu`). When running
+ * QA against localhost the redirect would send the browser to production instead.
+ *
+ * To fix this, this module rewrites `redirect_to` in the action link using the
+ * `KALMIO_BASE_URL` environment variable (default `https://kalmio.hu`). Set it to
+ * `http://localhost:5173` in your `.env` to test locally — the `/auth/callback`
+ * path suffix is appended automatically to match the frontend route.
  */
 
 import { createSdkMcpServer, tool } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
 
 type GenerateLinkType = "magiclink" | "signup";
+
+/**
+ * Rewrite the `redirect_to` query parameter inside a Supabase action link so
+ * that it points to the locally-configured app base URL instead of the
+ * production Site URL baked into the Supabase project settings.
+ *
+ * Supabase's `generate_link` response embeds the project's Site URL as the
+ * `redirect_to` value in the action link (e.g.
+ * `https://jfxf...supabase.co/auth/v1/verify?token=…&redirect_to=https%3A%2F%2Fkalmio.hu%2Fauth%2Fcallback`).
+ * When QA runs against localhost, following that redirect lands the browser on
+ * production instead of the local dev server.
+ *
+ * We override `redirect_to` with `<KALMIO_BASE_URL>/auth/callback` (the Supabase
+ * callback route registered in the frontend). If KALMIO_BASE_URL is unset we
+ * leave the URL untouched — production is the correct target in that case.
+ *
+ * Returns the rewritten URL string (or the original if no rewrite is needed).
+ */
+function rewriteRedirectTo(actionLink: string): string {
+  const baseUrl = process.env.KALMIO_BASE_URL?.replace(/\/$/, "");
+  // Only rewrite when KALMIO_BASE_URL differs from the production default.
+  if (!baseUrl || baseUrl === "https://kalmio.hu") {
+    return actionLink;
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(actionLink);
+  } catch {
+    // Malformed URL — return as-is and let the caller surface the error.
+    return actionLink;
+  }
+
+  const newRedirectTo = `${baseUrl}/auth/callback`;
+  parsed.searchParams.set("redirect_to", newRedirectTo);
+  return parsed.toString();
+}
 
 interface SupabaseGenerateLinkResponse {
   action_link?: string;
@@ -120,7 +167,7 @@ export function buildAuthMcpServer(): {
                   content: [
                     {
                       type: "text" as const,
-                      text: `Signup link for new user ${email}:\n${signup.url}\n\nNavigate to this URL with browser_navigate to complete signup.`,
+                      text: `Signup link for new user ${email}:\n${rewriteRedirectTo(signup.url)}\n\nNavigate to this URL with browser_navigate to complete signup.`,
                     },
                   ],
                 };
@@ -154,7 +201,7 @@ export function buildAuthMcpServer(): {
             content: [
               {
                 type: "text" as const,
-                text: `Magic-link URL for ${email}:\n${result.url}\n\nNavigate to this URL with browser_navigate to land authenticated.`,
+                text: `Magic-link URL for ${email}:\n${rewriteRedirectTo(result.url)}\n\nNavigate to this URL with browser_navigate to land authenticated.`,
               },
             ],
           };
