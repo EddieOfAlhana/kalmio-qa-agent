@@ -4,7 +4,7 @@
  * Useful when a session crashed mid-run: findings are appended to disk as
  * the agent records them, but the runner may not have reached the report-
  * assembly step. This CLI takes any run directory (or a direct path to a
- * findings.jsonl) and writes a fresh markdown report to docs/qa/exploratory/.
+ * findings.jsonl) and writes a fresh markdown report to kalmio-backend/docs/qa/exploratory/.
  *
  * Usage:
  *   npm run rebuild-report -- runs/2026-05-14-2013-eszter
@@ -20,7 +20,7 @@ import { buildReport } from "./report.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, "..");
 const KALMIO_REPO_ROOT = path.resolve(PROJECT_ROOT, "..");
-const REPORT_DIR = path.join(KALMIO_REPO_ROOT, "docs", "qa", "exploratory");
+const REPORT_DIR = path.join(KALMIO_REPO_ROOT, "kalmio-backend", "docs", "qa", "exploratory");
 const RUNS_DIR = path.join(PROJECT_ROOT, "runs");
 
 const PERSONA_TITLES: Record<string, string> = {

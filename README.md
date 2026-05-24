@@ -22,7 +22,7 @@ qa-agent/
 └── .env.example
 ```
 
-Reports are written to `<repo>/docs/qa/exploratory/<YYYY-MM-DD-HHMM>-<persona>.md`.
+Reports are written to `<repo>/kalmio-backend/docs/qa/exploratory/<YYYY-MM-DD-HHMM>-<persona>.md`.
 
 ## How it works
 

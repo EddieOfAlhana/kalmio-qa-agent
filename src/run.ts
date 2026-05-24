@@ -3,7 +3,7 @@
  *
  * Drives a real browser (via Playwright MCP) as a chosen persona, follows
  * a session-based exploratory testing charter, and writes a markdown report
- * to `docs/qa/exploratory/`.
+ * to `kalmio-backend/docs/qa/exploratory/`.
  *
  * Usage:
  *   npm test -- --persona maria
@@ -28,7 +28,7 @@ dotenv.config();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, "..");
 const KALMIO_REPO_ROOT = path.resolve(PROJECT_ROOT, "..");
-const REPORT_DIR = path.join(KALMIO_REPO_ROOT, "docs", "qa", "exploratory");
+const REPORT_DIR = path.join(KALMIO_REPO_ROOT, "kalmio-backend", "docs", "qa", "exploratory");
 
 const PERSONAS = ["maria", "eszter", "david", "reka", "adam", "tomi"] as const;
 type Persona = (typeof PERSONAS)[number];
